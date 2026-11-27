@@ -1,0 +1,74 @@
+name: refresh projects
+
+# Keeps data/projects.json in step with GitHub, so the portfolio updates
+# itself. Push a new repository and it is on the site the same night - and
+# straight away if you press the button here.
+#
+# The page also asks the GitHub API directly when a visitor opens it, so a
+# repository pushed an hour ago is already showing. This job exists because
+# that live call is best-effort: an unauthenticated browser gets 60 requests
+# an hour, and a visitor who is over it, offline, or behind something strict
+# still needs a complete site. The committed file is the one that always
+# works; the live call is the shortcut in front of it.
+
+on:
+  schedule:
+    - cron: '20 1 * * *'        # nightly, before most people are awake
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:                      # not on every CSS tweak
+      - 'tools/build_projects.py'
+      - '.github/workflows/refresh.yml'
+
+permissions:
+  contents: write               # it commits the refreshed list
+
+concurrency:
+  group: refresh
+  cancel-in-progress: true
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Read GitHub and rewrite the project list
+        env:
+          GITHUB_TOKEN: ${{ github.token }}   # 5,000 req/hour instead of 60
+        run: python tools/build_projects.py
+
+      # A portfolio that lists nothing is worse than one that is a day stale,
+      # so a run that somehow produced an empty list must not be committed.
+      - name: Refuse to publish an empty portfolio
+        run: |
+          python - <<'PY'
+          import json, sys
+          d = json.load(open("data/projects.json"))
+          print(f"{d['count']} projects")
+          if d["count"] < 1:
+              sys.exit("no projects in the list - not committing")
+          for p in d["projects"]:
+              for k in ("name", "repo", "title"):
+                  if not p.get(k):
+                      sys.exit(f"{p.get('name')} is missing {k}")
+          PY
+
+      - name: Commit it if it changed
+        run: |
+          # `generated` is a date and moves on its own every night. Committing
+          # on that alone would be a commit a day that changes nothing.
+          if git diff --quiet --ignore-matching-lines='"generated"' -- data/projects.json; then
+            echo "nothing new on GitHub today"
+            git checkout -- data/projects.json
+            exit 0
+          fi
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/projects.json
+          git commit -m "projects: refresh from GitHub"
+          git push
