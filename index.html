@@ -3,34 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Soumyadip Sarkar — Interactive 3D Data Analyst Portfolio</title>
-<meta name="description" content="Explore Soumyadip Sarkar's interactive 3D Sunset Riverside World: About Me, skills, flagship Monsoon to Plate analysis (61/63 Indian onion markets, p = 4e-16), and auto-updating GitHub projects.">
-<meta name="theme-color" content="#1b1629">
+<title>Soumyadip Sarkar — Interactive 3D Anime Portfolio World</title>
+<meta name="description" content="Travel through Soumyadip Sarkar's interactive 3D anime sunset world: schooling at GNIHM Kolkata, operations-to-analytics career journey, full skills matrix, Monsoon to Plate (61/63 Indian onion markets, p = 4e-16), and 10 auto-updating GitHub project case studies.">
+<meta name="theme-color" content="#161129">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Soumyadip Sarkar">
-<meta property="og:title" content="Soumyadip Sarkar — Interactive 3D Data Analyst Portfolio">
-<meta property="og:description" content="Travel through a 3D sunset riverside city to explore my story, skills, flagship Monsoon to Plate research, and live auto-updating GitHub projects.">
+<meta property="og:title" content="Soumyadip Sarkar — Interactive 3D Anime Portfolio World">
+<meta property="og:description" content="Travel through a living 3D anime sunset riverside world with music, schooling, career timeline, full skills, and 10 live GitHub project case studies.">
 <meta property="og:url" content="https://soumyadip-admin.github.io/data-analyst-portfolio/">
 <meta property="og:image" content="https://soumyadip-admin.github.io/data-analyst-portfolio/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>🌅</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>🌸</text></svg>">
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
 
-<!-- Full-bleed interactive 3D world canvas -->
-<canvas id="world" aria-label="Interactive 3D Sunset Riverside World"></canvas>
+<!-- Full-bleed interactive 3D Anime World canvas -->
+<canvas id="world" aria-label="Interactive 3D Anime Sunset Portfolio World"></canvas>
 
-<!-- Arrival cinematic title card (fades away cleanly on click) -->
+<!-- Arrival cinematic title card -->
 <div id="loader" class="loader">
   <div class="loader-inner">
-    <p class="kicker">Welcome to My 3D World</p>
-    <h1 class="bigtype">SOUMYADIP SARKAR<span>DATA ANALYST</span></h1>
+    <p class="kicker">✦ Welcome to My Anime World ✦</p>
+    <h1 class="bigtype">SOUMYADIP SARKAR<span>DATA ANALYST · INDIA</span></h1>
     <p class="loader-bio">
-      Travel through a sunset riverside city to explore my journey from five years in customer operations to building live, self-updating data pipelines.
+      Travel alongside my character through a sakura-lit sunset valley — exploring my schooling in Kolkata, five years in customer operations, full analytics skills, and 10 live data projects.
     </p>
-    <p class="loader-line" id="loaderLine">Building the 3D world…</p>
-    <button id="enter" class="enter" disabled>Enter My World →</button>
+    <p class="loader-line" id="loaderLine">Painting the 3D anime world…</p>
+    <button id="enter" class="enter" disabled>Begin My Journey →</button>
   </div>
 </div>
 
@@ -38,9 +38,9 @@
 <header class="chrome top">
   <a class="brand" href="#" id="home"><span class="brand-dot" aria-hidden="true"></span>Soumyadip Sarkar</a>
 
-  <nav class="zone-nav" aria-label="World Destinations">
+  <nav class="zone-nav" aria-label="World Chapters">
     <button type="button" class="zone-pill active" data-zone="welcome">Welcome</button>
-    <button type="button" class="zone-pill" data-zone="about">About Me</button>
+    <button type="button" class="zone-pill" data-zone="about">About &amp; Resume</button>
     <button type="button" class="zone-pill" data-zone="skills">Skills</button>
     <button type="button" class="zone-pill" data-zone="flagship">Flagship</button>
     <button type="button" class="zone-pill" data-zone="projects">Projects</button>
@@ -59,25 +59,25 @@
   Free Explore: Move with W A S D / Arrows · Drag to look around · Click any landmark
 </div>
 
-<!-- Contextual Zone Story Card -->
+<!-- Contextual Chapter Story Card -->
 <aside id="zoneCard" class="zone-card" aria-live="polite"></aside>
 
 <!-- Bottom Travel HUD & Progress -->
 <div class="chrome bottom">
   <div class="hud-row">
     <div class="controls">
-      <button type="button" id="prevZone" class="ctrl-btn" aria-label="Previous stop">← Prev</button>
-      <button type="button" id="nextZone" class="ctrl-btn" aria-label="Next stop">Next →</button>
+      <button type="button" id="prevZone" class="ctrl-btn" aria-label="Previous chapter">← Prev</button>
+      <button type="button" id="nextZone" class="ctrl-btn" aria-label="Next chapter">Next →</button>
       <button type="button" id="tourBtn" class="ctrl-btn">▶ Auto-Tour</button>
       <button type="button" id="freeBtn" class="ctrl-btn">🧭 Free Explore</button>
-      <button type="button" id="soundBtn" class="ctrl-btn">🔇 Sound</button>
+      <button type="button" id="soundBtn" class="ctrl-btn">🔇 Music Off</button>
     </div>
-    <div class="hint" id="hint"><span class="drag-dot" aria-hidden="true"></span> Scroll, drag, or click any 3D monument</div>
+    <div class="hint" id="hint"><span class="drag-dot" aria-hidden="true"></span> Scroll, drag, or click any 3D shrine</div>
   </div>
   <div class="progress" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
 </div>
 
-<!-- Detail Drawer (opens when clicking any 3D monument, skill, or project kiosk) -->
+<!-- Full Readable Detail Drawer (About/Resume, Skills Matrix, Rich Project Case Studies) -->
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
   <button type="button" class="sheet-close" id="sheetClose" aria-label="Close">✕</button>
   <div class="sheet-body" id="sheetBody"></div>
@@ -88,7 +88,7 @@
 <noscript>
   <div class="plain">
     <h1>Soumyadip Sarkar — Data Analyst</h1>
-    <p>This portfolio renders an interactive 3D world using WebGL and JavaScript. View all projects directly on
+    <p>This portfolio renders an interactive 3D anime world using WebGL and JavaScript. View all projects directly on
     <a href="https://github.com/soumyadip-admin">github.com/soumyadip-admin</a> or read the live JSON list at
     <a href="data/projects.json">data/projects.json</a>.</p>
   </div>

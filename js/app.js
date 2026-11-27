@@ -1,86 +1,22 @@
 /**
- * Connects Soumyadip Sarkar's live GitHub project feed to the interactive 3D
- * Sunset Riverside World.
+ * Soumyadip Sarkar — Interactive 3D Anime World Portfolio Controller
  *
- * Self-updating architecture:
- * - Reads data/projects.json (rewritten nightly by GitHub Actions).
- * - Quietly checks the live GitHub API on load so newly pushed repositories
- *   appear immediately without editing HTML.
- * - Opt-out by default: topic "hide" removes a repo; topic "featured" pins it
- *   first with a golden gallery pedestal.
+ * Connects verified resume details (schooling, career history, full skills
+ * matrix, and rich project case studies) with auto-updated GitHub repositories
+ * (data/projects.json + live GitHub API refresh) and the AnimeAudio soundtrack.
  */
 import { World3D } from "./world3d.js";
-import { Soundscape } from "./audio.js";
+import { AnimeAudio } from "./audio.js";
+import {
+  PROFILE,
+  EDUCATION,
+  CERTIFICATIONS,
+  EXPERIENCE,
+  SKILL_CATEGORIES,
+  PROJECT_DETAILS,
+} from "./resumeData.js";
 
 const USER = "soumyadip-admin";
-const EMAIL = "soumyadipsarkar2106@gmail.com";
-const LINKEDIN = "https://www.linkedin.com/in/soumyadip-sarkar-1169aa131";
-
-const MILESTONES = [
-  {
-    id: "phones",
-    date: "2019-01-01",
-    era: "2019 — 2024 · Origin",
-    title: "Five years on the phones",
-    body: "Customer service at Alorica and Teleperformance. Thousands of live "
-        + "conversations with people whose problem was real and whose patience "
-        + "was finite. It is the best training in asking what someone actually "
-        + "needs — and it is why I would rather give a stakeholder one honest "
-        + "number than five flattering ones.",
-  },
-  {
-    id: "pivot",
-    date: "2025-11-01",
-    era: "Nov 2025 · The Turn",
-    title: "Google Data Analytics & Building in Public",
-    body: "Certified across Google Data Analytics, Google Cybersecurity, "
-        + "Accenture Analytics, and Morgan Stanley Excel — then immediately "
-        + "aware that a certificate only proves you can finish a course. So I "
-        + "started building systems that run when nobody is watching: nightly "
-        + "pipelines, statistical tests, and live web tools that show plainly "
-        + "when a pattern is real — and when it isn't.",
-  },
-];
-
-const SKILLS = [
-  {
-    id: "python-sql",
-    tag: "Data Engineering & Analysis",
-    title: "Python & SQL",
-    tools: ["Python", "SQLite", "SQL", "Pandas", "NumPy", "ETL Pipelines"],
-    summary: "End-to-end automated data ingestion, cleaning, relational schema "
-      + "design, and reproducible analysis pipelines — from raw open-data APIs "
-      + "to production SQLite databases published nightly.",
-  },
-  {
-    id: "stats-r",
-    tag: "Statistical Rigor",
-    title: "R & Statistical Testing",
-    tools: ["R", "tidyverse", "ggplot2", "Hypothesis Testing", "Bonferroni Correction", "Regression & ANOVA"],
-    summary: "Testing whether an effect actually survives multiple-comparison "
-      + "corrections before claiming a finding. In Monsoon to Plate, 21 "
-      + "commodities were tested across lags 0–8 months; only onions survived "
-      + "Bonferroni correction (61 of 63 markets, p = 4e-16).",
-  },
-  {
-    id: "viz-bi",
-    tag: "Decision Storytelling",
-    title: "Tableau, Power BI & Excel",
-    tools: ["Tableau", "Power BI", "Excel", "Power Query", "KPI Design", "Stakeholder Reporting"],
-    summary: "Executive-ready dashboards and clean visual narratives shaped by "
-      + "five years of real customer operations — clear enough for non-technical "
-      + "decision-makers to act on immediately.",
-  },
-  {
-    id: "automation",
-    tag: "Self-Updating Systems",
-    title: "Automation & Open Data",
-    tools: ["GitHub Actions", "Flask", "REST APIs", "ERA5 / Open-Meteo", "WFP HDX", "Render & GitHub Pages"],
-    summary: "Building live projects that rebuild and redeploy themselves every "
-      + "night via GitHub Actions — including this 3D portfolio, which updates "
-      + "its waterfront gallery automatically whenever a new repo is pushed.",
-  },
-];
 
 const el = (id) => document.getElementById(id);
 const fmt = (iso) => new Date(iso + "T00:00:00Z").toLocaleDateString("en-GB",
@@ -100,7 +36,7 @@ function hasWebGL() {
   }
 }
 
-/* ----------------------------------------------------------- data loading */
+/* ----------------------------------------------------------- GitHub data */
 
 async function loadCommitted() {
   const r = await fetch("data/projects.json", { cache: "no-cache" });
@@ -144,113 +80,196 @@ async function fetchLiveRepos(fallback) {
         };
       });
 
-    // Featured first, then Monsoon to Plate flagship, then newest updated
     fresh.sort((a, b) => {
       const fa = a.featured ? 2 : (a.name === "monsoon-to-plate" ? 1 : 0);
       const fb = b.featured ? 2 : (b.name === "monsoon-to-plate" ? 1 : 0);
       if (fa !== fb) return fb - fa;
       return (b.updated || "").localeCompare(a.updated || "");
     });
-
     return fresh.length ? { ...fallback, projects: fresh, source: "live" } : fallback;
   } catch {
     return fallback;
   }
 }
 
-/* ----------------------------------------------------------- sheet templates */
+/**
+ * For brand-new future repos not yet in PROJECT_DETAILS, fetch their GitHub README
+ * live when clicked so they also display rich context instead of a 1-line stub!
+ */
+async function fetchReadmeSummary(repoName) {
+  try {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 3000);
+    const r = await fetch(`https://api.github.com/repos/${USER}/${repoName}/readme`, {
+      signal: ctrl.signal,
+      headers: { Accept: "application/vnd.github.raw+json" },
+    });
+    clearTimeout(t);
+    if (!r.ok) return null;
+    const md = await r.text();
+    const lines = md.splitlines ? md.splitlines() : md.split(/\r?\n/);
+    const bullets = [];
+    const paras = [];
+    for (const raw of lines) {
+      const ln = raw.trim();
+      if (!ln || ln.startsWith("#") || ln.startsWith("!") || ln.startsWith("[!") || ln.startsWith("```") || ln.startsWith("|")) continue;
+      const clean = ln.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[*_`]/g, "").trim();
+      if (clean.startsWith("- ") || clean.startsWith("• ")) {
+        if (clean.length > 22 && bullets.length < 4) bullets.push(clean.slice(2));
+      } else if (clean.length > 40 && paras.length < 2) {
+        paras.push(clean);
+      }
+    }
+    return { overview: paras.join(" "), highlights: bullets };
+  } catch {
+    return null;
+  }
+}
 
-function sheetForProject(p) {
+/* ----------------------------------------------------------- rich modal sheets */
+
+function sheetForProject(p, extraLive = null) {
+  const detail = PROJECT_DETAILS[p.name] || extraLive || {};
   const shot = p.image
     ? `<img class="sheet-shot" src="${escapeHtml(p.image)}" alt="Screenshot of ${escapeHtml(p.title)}" loading="lazy">`
     : "";
-  const tags = [
-    p.featured ? `<span class="tag featured">★ Featured</span>` : "",
-    p.live ? `<span class="tag live">● Live</span>` : "",
-    p.language ? `<span class="tag lang">${escapeHtml(p.language)}</span>` : "",
-    ...(p.topics || []).slice(0, 5).map((t) => `<span class="tag">${escapeHtml(t)}</span>`),
-  ].join("");
-  const liveBtn = p.live
-    ? `<a class="btn primary" href="${escapeHtml(p.live)}" target="_blank" rel="noopener">Open Live Project →</a>`
+
+  const metricsHtml = detail.metrics?.length
+    ? `<div class="metric-grid">${detail.metrics.map((m) => `
+        <div class="metric-tile">
+          <span class="metric-val">${escapeHtml(m.value)}</span>
+          <span class="metric-lbl">${escapeHtml(m.label)}</span>
+        </div>`).join("")}</div>`
     : "";
-  const extraProof = p.name === "monsoon-to-plate"
-    ? `<div class="proof-callout">
-         <strong>Key Statistical Finding:</strong> Tested 21 Indian commodities across 62 years of ERA5 rainfall and 216,151 WFP market prices (lags 0–8 months). Only <em>onions</em> survive a Bonferroni correction — significant in 61 of 63 markets (sign test <code>p = 4e-16</code>). Rebuilds and redeploys nightly via GitHub Actions.
-       </div>`
+
+  const overview = detail.overview || p.blurb || "Open-source data analytics repository on GitHub.";
+  const highlightsHtml = detail.highlights?.length
+    ? `<h3 class="subhead">Key Findings & Highlights</h3>
+       <ul class="detail-list">${detail.highlights.map((h) => `<li>${escapeHtml(h)}</li>`).join("")}</ul>`
+    : "";
+
+  const stackList = detail.stack?.length
+    ? detail.stack
+    : [p.language, ...(p.topics || [])].filter(Boolean);
+
+  const tagsHtml = [
+    p.name === "monsoon-to-plate" || p.featured ? `<span class="tag featured">★ Flagship</span>` : "",
+    p.live ? `<span class="tag live">● Live Deployed</span>` : "",
+    ...stackList.map((t) => `<span class="tag lang">${escapeHtml(t)}</span>`),
+  ].join("");
+
+  const liveBtn = p.live
+    ? `<a class="btn primary" href="${escapeHtml(p.live)}" target="_blank" rel="noopener">Open Live Project ↗</a>`
     : "";
 
   return `
     ${shot}
-    <p class="era">GitHub Project · ${p.live ? "Deployed Live" : "Open Source"}</p>
+    <p class="era">${escapeHtml(detail.subtitle || "GitHub Data Analytics Project")}</p>
     <h2 id="sheetTitle">${escapeHtml(p.title)}</h2>
-    <p class="when">Started ${escapeHtml(fmt(p.created))} · last updated ${escapeHtml(fmt(p.updated))}</p>
-    ${p.blurb ? `<p class="blurb">${escapeHtml(p.blurb)}</p>` : ""}
-    ${extraProof}
-    <div class="tags">${tags}</div>
+    <p class="when">Started ${escapeHtml(fmt(p.created))} · Last updated ${escapeHtml(fmt(p.updated))}</p>
+    ${metricsHtml}
+    <h3 class="subhead">Overview</h3>
+    <p class="blurb">${escapeHtml(overview)}</p>
+    ${highlightsHtml}
+    <h3 class="subhead">Skills & Tools Used</h3>
+    <div class="tags">${tagsHtml}</div>
     <div class="actions">
       ${liveBtn}
-      <a class="btn" href="${escapeHtml(p.repo)}" target="_blank" rel="noopener">Read the Code</a>
+      <a class="btn ${p.live ? "" : "primary"}" href="${escapeHtml(p.repo)}" target="_blank" rel="noopener">View Code & README on GitHub →</a>
     </div>
   `;
 }
 
-function sheetForMilestone(m) {
-  return `
-    <p class="era">${escapeHtml(m.era)}</p>
-    <h2 id="sheetTitle">${escapeHtml(m.title)}</h2>
-    <p class="when">${escapeHtml(fmt(m.date))}</p>
-    <p class="blurb">${escapeHtml(m.body)}</p>
-  `;
-}
+function sheetForAbout(focusTab = "about") {
+  const eduHtml = EDUCATION.map((e) => `
+    <div class="timeline-card">
+      <div class="tl-head">
+        <strong>${escapeHtml(e.degree)}</strong>
+        <span class="tl-date">${escapeHtml(e.dates)}</span>
+      </div>
+      <p class="tl-org">${escapeHtml(e.school)}</p>
+      <p class="tl-desc">${escapeHtml(e.details)}</p>
+    </div>
+  `).join("");
 
-function sheetForAbout() {
+  const expHtml = EXPERIENCE.map((x) => `
+    <div class="timeline-card">
+      <div class="tl-head">
+        <strong>${escapeHtml(x.role)}</strong>
+        <span class="tl-date">${escapeHtml(x.dates)}</span>
+      </div>
+      <p class="tl-org">${escapeHtml(x.company)}</p>
+      <ul class="detail-list compact">
+        ${x.bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join("")}
+      </ul>
+    </div>
+  `).join("");
+
+  const certHtml = CERTIFICATIONS.map((c) => `
+    <div class="cert-card">
+      <div class="tl-head">
+        <strong>${escapeHtml(c.title)}</strong>
+        <span class="tl-date">${escapeHtml(c.dates)}</span>
+      </div>
+      <p class="tl-org">${escapeHtml(c.issuer)}</p>
+      <p class="tl-desc">${escapeHtml(c.focus)}</p>
+    </div>
+  `).join("");
+
   return `
-    <p class="era">About Me · Kolkata, India</p>
-    <h2 id="sheetTitle">Soumyadip Sarkar — Data Analyst</h2>
-    <p class="blurb">
-      I build automated, reproducible data analysis pipelines and check whether a pattern is statistically real before claiming it.
-    </p>
+    <p class="era">About Me · ${escapeHtml(PROFILE.location)}</p>
+    <h2 id="sheetTitle">${escapeHtml(PROFILE.name)} — ${escapeHtml(PROFILE.role)}</h2>
+    <p class="when">Languages: ${escapeHtml(PROFILE.languages.join(" · "))}</p>
+    <p class="blurb">${escapeHtml(PROFILE.summary)}</p>
+
     <div class="proof-callout">
-      <strong>Flagship Proof — Monsoon to Plate:</strong> Joined 62 years of ERA5 satellite rainfall to 216,151 Indian WFP market prices across lags 0–8 months. Of 21 commodities tested, only onions survive a Bonferroni correction — 61 of 63 markets, sign test <code>p = 4e-16</code>.
+      <strong>Flagship Finding — Monsoon to Plate:</strong> ${escapeHtml(PROFILE.flagshipHighlight)}
     </div>
-    <h3 class="subhead">From Customer Operations to Data</h3>
-    <p class="blurb">
-      Before data analytics, I spent five years on the phones at Alorica and Teleperformance. Listening to thousands of real customers taught me to skip jargon and deliver clear, honest numbers stakeholders can act on.
-    </p>
-    <h3 class="subhead">Certifications</h3>
-    <div class="tags">
-      <span class="tag lang">Google Data Analytics</span>
-      <span class="tag lang">Google Cybersecurity</span>
-      <span class="tag">Accenture Analytics</span>
-      <span class="tag">Morgan Stanley Excel</span>
-    </div>
-    <div class="actions">
-      <a class="btn primary" href="https://monsoon-to-plate.onrender.com" target="_blank" rel="noopener">Explore Monsoon to Plate →</a>
-      <a class="btn" href="${LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a>
+
+    <h3 class="subhead">Schooling & Education</h3>
+    ${eduHtml}
+
+    <h3 class="subhead" id="expSection">${focusTab === "experience" ? "★ " : ""}Work Experience</h3>
+    ${expHtml}
+
+    <h3 class="subhead">Certifications & Training</h3>
+    <div class="cert-grid">${certHtml}</div>
+
+    <div class="actions" style="margin-top:22px;">
+      <a class="btn primary" href="${escapeHtml(PROFILE.flagshipUrl)}" target="_blank" rel="noopener">Open Monsoon to Plate ↗</a>
+      <a class="btn" href="${escapeHtml(PROFILE.linkedin)}" target="_blank" rel="noopener">LinkedIn</a>
+      <a class="btn" href="${escapeHtml(PROFILE.github)}" target="_blank" rel="noopener">GitHub</a>
     </div>
   `;
 }
 
-function sheetForSkill(s) {
-  const pills = (s.tools || []).map((t) => `<span class="tag lang">${escapeHtml(t)}</span>`).join("");
+function sheetForSkill(skill) {
   return `
-    <p class="era">${escapeHtml(s.tag || "Toolkit & Craft")}</p>
-    <h2 id="sheetTitle">${escapeHtml(s.title)}</h2>
-    <p class="blurb">${escapeHtml(s.summary)}</p>
-    <div class="tags">${pills}</div>
+    <p class="era">${escapeHtml(skill.tag)}</p>
+    <h2 id="sheetTitle">${escapeHtml(skill.title)}</h2>
+    <p class="blurb">${escapeHtml(skill.summary)}</p>
+    <h3 class="subhead">Specific Skills & Technologies</h3>
+    <div class="tags">${skill.skills.map((t) => `<span class="tag lang">${escapeHtml(t)}</span>`).join("")}</div>
+    <div class="actions">
+      <button type="button" class="btn primary" id="openFullSkillsBtn">View All 4 Skill Pillars →</button>
+    </div>
   `;
 }
 
 function sheetForAllSkills() {
   return `
-    <p class="era">Toolkit & Craft</p>
-    <h2 id="sheetTitle">How I Turn Raw Data Into Honest Answers</h2>
+    <p class="era">Complete Skills & Capabilities Matrix</p>
+    <h2 id="sheetTitle">Tools, Statistics & Automated Pipelines</h2>
+    <p class="blurb">
+      Every skill below is backed by verified work experience, certifications, or live public code in my GitHub repositories.
+    </p>
     <div class="skill-grid">
-      ${SKILLS.map((s) => `
+      ${SKILL_CATEGORIES.map((s) => `
         <div class="skill-card">
+          <p class="era" style="margin-bottom:4px;">${escapeHtml(s.tag)}</p>
           <h3>${escapeHtml(s.title)}</h3>
           <p>${escapeHtml(s.summary)}</p>
-          <div class="tags">${s.tools.map((t) => `<span class="tag">${escapeHtml(t)}</span>`).join("")}</div>
+          <div class="tags">${s.skills.map((t) => `<span class="tag lang">${escapeHtml(t)}</span>`).join("")}</div>
         </div>
       `).join("")}
     </div>
@@ -259,93 +278,105 @@ function sheetForAllSkills() {
 
 function sheetForContact() {
   return `
-    <p class="era">Sunset Lighthouse Pier · Open to Roles</p>
-    <h2 id="sheetTitle">Let's Work Together</h2>
+    <p class="era">Sunset Lighthouse Pier · Open to Data Analyst Roles</p>
+    <h2 id="sheetTitle">Let's Connect</h2>
     <p class="blurb">
-      Looking for a Data Analyst in India (remote or Kolkata) who builds self-updating pipelines, tests findings rigorously, and communicates plainly? I'd love to connect.
+      I'm looking for Data Analyst, BI Analyst, Reporting/MIS, or Operations Analytics roles across India (Bangalore, Kolkata, or Remote). Let's talk about data, dashboards, or open datasets.
     </p>
-    <div class="actions">
-      <a class="btn primary" href="mailto:${EMAIL}">Email Me →</a>
-      <a class="btn" href="${LINKEDIN}" target="_blank" rel="noopener">LinkedIn</a>
-      <a class="btn" href="https://github.com/${USER}" target="_blank" rel="noopener">GitHub</a>
+    <div class="metric-grid">
+      <div class="metric-tile">
+        <span class="metric-val">Bangalore / Kolkata</span>
+        <span class="metric-lbl">Location & Remote</span>
+      </div>
+      <div class="metric-tile">
+        <span class="metric-val">3 Languages</span>
+        <span class="metric-lbl">English · Bengali · Hindi</span>
+      </div>
     </div>
-    <p class="when" style="margin-top:18px;">Direct email: ${EMAIL}</p>
+    <div class="actions" style="margin-top:18px;">
+      <a class="btn primary" href="mailto:${escapeHtml(PROFILE.email)}">Email Soumyadip →</a>
+      <a class="btn" href="${escapeHtml(PROFILE.linkedin)}" target="_blank" rel="noopener">LinkedIn Profile</a>
+      <a class="btn" href="${escapeHtml(PROFILE.github)}" target="_blank" rel="noopener">GitHub Repos</a>
+    </div>
+    <p class="when" style="margin-top:16px;">Direct email: ${escapeHtml(PROFILE.email)}</p>
   `;
 }
 
-/* ----------------------------------------------------------- zone HUD cards */
+/* ----------------------------------------------------------- Zone Story Cards */
 
 function zoneCardContent(zoneId, projects) {
   const flagship = projects.find((p) => p.name === "monsoon-to-plate") || projects[0];
   switch (zoneId) {
     case "welcome":
       return {
-        step: "01 / 06 · Arrival Overlook",
-        title: "Welcome to My World",
-        text: "A live, interactive 3D journey through my data analytics work. Scroll, drag, or click any landmark ahead to explore.",
-        primary: { label: "Start Exploring →", action: "next" },
+        step: "Chapter 01 / 06 · Departure Overlook",
+        title: "Welcome to My Anime World",
+        text: "Follow my traveler across this sunset valley to explore my schooling, work journey, complete analytics skills, and 10 live GitHub projects.",
+        primary: { label: "Start the Journey →", action: "next" },
         secondary: { label: "▶ Auto-Tour", action: "tour" },
       };
     case "about":
       return {
-        step: "02 / 06 · Riverside Promenade",
-        title: "About Me",
-        text: "Data Analyst in Kolkata, India. Five years on the phones at Alorica & Teleperformance taught me clarity — now I build self-updating pipelines and test whether patterns are actually real.",
-        primary: { label: "Read My Full Story", action: "open-about" },
-        secondary: { label: "Cross the Bridge →", action: "next" },
+        step: "Chapter 02 / 06 · Sakura Story Courtyard",
+        title: "About Me, Schooling & Journey",
+        text: "BHSM graduate from Guru Nanak Institute of Hotel Management, Kolkata (2016–2019). Operations & CRM data experience at Startek, Alorica (+15% data quality), Teleperformance, and Google Data Analytics certified.",
+        primary: { label: "Read Full Resume & Story", action: "open-about" },
+        secondary: { label: "Cross Skill Bridge →", action: "next" },
       };
     case "skills":
       return {
-        step: "03 / 06 · Grand Arch Bridge",
-        title: "Toolkit & Craft",
-        text: "Python, SQL, R, statistical testing (Bonferroni correction, regression), Tableau, Power BI, Excel, and nightly GitHub Actions pipelines. Click any glowing bridge totem to inspect.",
-        primary: { label: "View Full Toolkit", action: "open-skills" },
-        secondary: { label: "See Flagship Work →", action: "next" },
+        step: "Chapter 03 / 06 · Lantern Arch Bridge",
+        title: "Full Skills & Toolkit",
+        text: "Advanced Excel (Macros, Power Query), Power BI, Tableau, SQL/SQLite (Joins, Window Functions), Python, R, statistical testing, and nightly GitHub Actions pipelines. Click any crystal!",
+        primary: { label: "Inspect All Skills", action: "open-skills" },
+        secondary: { label: "Visit Monsoon Shrine →", action: "next" },
       };
     case "flagship":
       return {
-        step: "04 / 06 · Monsoon Observatory",
-        title: "Monsoon to Plate",
-        text: "62 years of ERA5 rainfall joined to 216,151 Indian WFP food prices. Of 21 commodities tested, only onions survive Bonferroni correction — 61 of 63 markets (p = 4e-16).",
+        step: "Chapter 04 / 06 · Monsoon Sky Observatory",
+        title: "Flagship: Monsoon to Plate",
+        text: "62 years of ERA5 rainfall joined to 216,151 Indian WFP prices. Of 21 commodities tested, only onions survive Bonferroni correction — 61 of 63 markets (p = 4e-16).",
         primary: flagship?.live
           ? { label: "Open Live App ↗", href: flagship.live }
-          : { label: "Inspect Flagship", action: "open-flagship" },
-        secondary: { label: "Inspect Details", action: "open-flagship" },
+          : { label: "Read Case Study", action: "open-flagship" },
+        secondary: { label: "Full Case Study", action: "open-flagship" },
       };
     case "projects":
       return {
-        step: `05 / 06 · Waterfront Gallery (${projects.length} Live Repos)`,
-        title: "Auto-Updated Project Boulevard",
-        text: "Every public GitHub repository appears automatically as a 3D gallery stand along this promenade. Click any billboard — or pick a project below.",
-        projectChips: projects.slice(0, 6),
+        step: `Chapter 05 / 06 · Project Boulevard (${projects.length} Live Repos)`,
+        title: "Interactive Project Shrines",
+        text: "Click any glowing billboard — or pick a project below — to read full findings, key metrics, tech stack, and code. New GitHub repos appear here automatically.",
+        projectChips: projects.slice(0, 8),
         primary: { label: "Sunset Pier →", action: "next" },
       };
     case "contact":
       return {
-        step: "06 / 06 · Sunset Lighthouse Pier",
-        title: "Let's Connect",
-        text: "Thanks for traveling through my world! Reach out for Data Analyst roles, collaborations, or a chat about open Indian datasets.",
-        primary: { label: "Get in Touch →", action: "open-contact" },
-        secondary: { label: "↺ Replay Journey", action: "restart" },
+        step: "Chapter 06 / 06 · Sunset Lighthouse Pier",
+        title: "Let's Work Together",
+        text: "Thank you for traveling through my world! Open to Data Analyst, BI, MIS & Operations Analytics roles across Bangalore, Kolkata, or Remote.",
+        primary: { label: "Contact & Links →", action: "open-contact" },
+        secondary: { label: "Full Resume", action: "open-about" },
       };
     default:
       return null;
   }
 }
 
-/* ----------------------------------------------------------- fallback list */
+/* ----------------------------------------------------------- fallback */
 
 function showPlainFallback(data) {
   el("fallbackNote").textContent =
-    `${data.projects.length} live GitHub projects. Your browser does not support WebGL 3D, so here is the fast accessible view.`;
-  el("fallbackList").innerHTML = data.projects.map((p) => `
-    <li>
-      <h2>${escapeHtml(p.title)}</h2>
-      <p>${escapeHtml(p.blurb || "")}</p>
-      <a href="${escapeHtml(p.repo)}" target="_blank" rel="noopener">Code</a>
-      ${p.live ? ` · <a href="${escapeHtml(p.live)}" target="_blank" rel="noopener">Live App</a>` : ""}
-    </li>
-  `).join("");
+    `${data.projects.length} live GitHub projects. WebGL 3D is unavailable on this browser, so here is the complete accessible view.`;
+  el("fallbackList").innerHTML = data.projects.map((p) => {
+    const d = PROJECT_DETAILS[p.name];
+    return `
+      <li>
+        <h2>${escapeHtml(p.title)}</h2>
+        <p>${escapeHtml(d?.overview || p.blurb || "")}</p>
+        <a href="${escapeHtml(p.repo)}" target="_blank" rel="noopener">GitHub Code</a>
+        ${p.live ? ` · <a href="${escapeHtml(p.live)}" target="_blank" rel="noopener">Live App</a>` : ""}
+      </li>`;
+  }).join("");
   el("fallback").hidden = false;
   el("loader").classList.add("gone");
 }
@@ -366,11 +397,9 @@ async function main() {
     return;
   }
 
-  // Try live GitHub API quickly (3.2s cap) before building kiosks so brand-new repos show immediately!
-  el("loaderLine").textContent = "Checking GitHub for your latest projects…";
+  el("loaderLine").textContent = "Syncing your live GitHub projects & painting the anime world…";
   data = await fetchLiveRepos(data);
 
-  // Order flagship Monsoon to Plate prominently in the gallery
   const projects = [...(data.projects || [])].sort((a, b) => {
     const fa = a.featured ? 2 : (a.name === "monsoon-to-plate" ? 1 : 0);
     const fb = b.featured ? 2 : (b.name === "monsoon-to-plate" ? 1 : 0);
@@ -378,7 +407,7 @@ async function main() {
     return (b.updated || "").localeCompare(a.updated || "");
   });
 
-  const sound = new Soundscape();
+  const audio = new AnimeAudio();
   const sheet = el("sheet");
   const scrim = el("scrim");
   const sheetBody = el("sheetBody");
@@ -391,17 +420,38 @@ async function main() {
 
   let world;
   let openItem = null;
+  let cardCollapsed = false;
+
+  function updateSoundButton(on) {
+    soundBtn.classList.toggle("active", on);
+    soundBtn.textContent = on ? "🔊 Music On" : "🔇 Music Off";
+  }
 
   function openSheet(html, hashName = null) {
     openItem = true;
     sheetBody.innerHTML = html;
     sheet.hidden = false;
     scrim.hidden = false;
+    sheet.scrollTop = 0;
     document.body.classList.add("modal-open");
     el("sheetClose").focus();
-    sound.chime(659.25);
-    if (hashName) {
-      history.replaceState(null, "", "#" + encodeURIComponent(hashName));
+    audio.playOpen();
+    if (hashName) history.replaceState(null, "", "#" + encodeURIComponent(hashName));
+
+    // Bind dynamic button inside skill modal if present
+    const fullSkillsBtn = el("openFullSkillsBtn");
+    if (fullSkillsBtn) {
+      fullSkillsBtn.addEventListener("click", () => openSheet(sheetForAllSkills()));
+    }
+  }
+
+  async function openProjectSheet(proj) {
+    openSheet(sheetForProject(proj), proj.name);
+    if (!PROJECT_DETAILS[proj.name]) {
+      const liveReadme = await fetchReadmeSummary(proj.name);
+      if (liveReadme && openItem) {
+        sheetBody.innerHTML = sheetForProject(proj, liveReadme);
+      }
     }
   }
 
@@ -410,16 +460,13 @@ async function main() {
     sheet.hidden = true;
     scrim.hidden = true;
     document.body.classList.remove("modal-open");
-    if (location.hash) {
-      history.replaceState(null, "", location.pathname + location.search);
-    }
+    if (location.hash) history.replaceState(null, "", location.pathname + location.search);
   }
 
   function renderZoneCard(zone) {
     const info = zoneCardContent(zone.id, projects);
     if (!info) return;
 
-    // Update top nav active state
     document.querySelectorAll(".zone-pill").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.zone === zone.id);
     });
@@ -441,22 +488,25 @@ async function main() {
       : "";
 
     zoneCard.innerHTML = `
-      <p class="zc-step">${escapeHtml(info.step)}</p>
-      <h2 class="zc-title">${escapeHtml(info.title)}</h2>
-      <p class="zc-text">${escapeHtml(info.text)}</p>
-      ${chipsHtml}
-      <div class="zc-actions">${primaryHtml}${secondaryHtml}</div>
+      <div class="zc-head">
+        <p class="zc-step">${escapeHtml(info.step)}</p>
+        <button type="button" class="zc-min" data-action="toggle-card" aria-label="Toggle story card">${cardCollapsed ? "Expand" : "Hide"}</button>
+      </div>
+      <div class="zc-body" ${cardCollapsed ? "hidden" : ""}>
+        <h2 class="zc-title">${escapeHtml(info.title)}</h2>
+        <p class="zc-text">${escapeHtml(info.text)}</p>
+        ${chipsHtml}
+        <div class="zc-actions">${primaryHtml}${secondaryHtml}</div>
+      </div>
     `;
   }
 
-  // Instantiate the 3D Sunset Riverside World
   try {
-    world = new World3D(el("world"), { projects, milestones: MILESTONES, skills: SKILLS }, {
-      onProgress: (p) => {
-        progressBar.style.width = (p * 100).toFixed(1) + "%";
-      },
+    world = new World3D(el("world"), { projects, skills: SKILL_CATEGORIES }, {
+      onProgress: (p) => { progressBar.style.width = (p * 100).toFixed(1) + "%"; },
       onZoneChange: (zone) => {
         renderZoneCard(zone);
+        audio.playStep();
       },
       onAutoTourChange: (active) => {
         tourBtn.classList.toggle("active", active);
@@ -469,17 +519,11 @@ async function main() {
         zoneCard.classList.toggle("dimmed", active);
       },
       onInspect: (meta) => {
-        if (meta.kind === "project") {
-          openSheet(sheetForProject(meta.data), meta.data.name);
-        } else if (meta.kind === "milestone") {
-          openSheet(sheetForMilestone(meta.data));
-        } else if (meta.kind === "about") {
-          openSheet(sheetForAbout());
-        } else if (meta.kind === "skill") {
-          openSheet(sheetForSkill(meta.data));
-        } else if (meta.kind === "contact") {
-          openSheet(sheetForContact());
-        }
+        if (meta.kind === "project") openProjectSheet(meta.data);
+        else if (meta.kind === "about") openSheet(sheetForAbout("about"));
+        else if (meta.kind === "experience") openSheet(sheetForAbout("experience"));
+        else if (meta.kind === "skill") openSheet(sheetForSkill(meta.data));
+        else if (meta.kind === "contact") openSheet(sheetForContact());
       },
     });
     world.start();
@@ -489,26 +533,27 @@ async function main() {
     return;
   }
 
-  // Populate initial zone card
   renderZoneCard({ id: "welcome" });
 
-  // Arrival button
   const srcNote = data.source === "live" ? "synced live from GitHub" : "loaded";
-  el("loaderLine").textContent = `${projects.length} projects ${srcNote} · Sunset Riverside World ready`;
+  el("loaderLine").textContent = `${projects.length} full project case studies ${srcNote} · Anime soundtrack ready`;
   const enterBtn = el("enter");
   enterBtn.disabled = false;
   enterBtn.addEventListener("click", () => {
     el("loader").classList.add("gone");
     document.body.classList.add("entered");
-    setTimeout(() => el("hint").classList.add("faded"), 9000);
+    // Launch gentle Studio Ghibli-inspired piano soundtrack on user gesture!
+    const started = audio.start();
+    updateSoundButton(started);
+    audio.playOpen();
+    setTimeout(() => el("hint").classList.add("faded"), 9500);
   });
 
-  // Top nav zone pills
   document.querySelectorAll(".zone-pill").forEach((btn) => {
     btn.addEventListener("click", () => {
       closeSheet();
       world.goToZone(btn.dataset.zone);
-      sound.chime(523.25);
+      audio.playChime();
     });
   });
 
@@ -518,18 +563,12 @@ async function main() {
     world.goToZone("welcome");
   });
 
-  // Bottom controls: Prev / Next / Auto-Tour / Free Explore / Sound
   el("prevZone").addEventListener("click", () => world.stepZone(-1));
   el("nextZone").addEventListener("click", () => world.stepZone(1));
   tourBtn.addEventListener("click", () => world.toggleAutoTour());
   freeBtn.addEventListener("click", () => world.toggleFreeMode());
-  soundBtn.addEventListener("click", () => {
-    const on = sound.toggle();
-    soundBtn.classList.toggle("active", on);
-    soundBtn.textContent = on ? "🔊 Sound On" : "🔇 Sound";
-  });
+  soundBtn.addEventListener("click", () => updateSoundButton(audio.toggle()));
 
-  // Zone card button delegation
   zoneCard.addEventListener("click", (e) => {
     const chip = e.target.closest("[data-project]");
     if (chip) {
@@ -537,7 +576,7 @@ async function main() {
       const proj = projects.find((p) => p.name === name);
       if (proj) {
         world.goToProject(name);
-        openSheet(sheetForProject(proj), name);
+        openProjectSheet(proj);
       }
       return;
     }
@@ -545,26 +584,27 @@ async function main() {
     const btn = e.target.closest("[data-action]");
     if (!btn) return;
     const act = btn.dataset.action;
-    if (act === "next") world.stepZone(1);
+    if (act === "toggle-card") {
+      cardCollapsed = !cardCollapsed;
+      renderZoneCard({ id: world.activeZoneId });
+    } else if (act === "next") world.stepZone(1);
     else if (act === "tour") world.toggleAutoTour();
     else if (act === "restart") world.goToZone("welcome");
-    else if (act === "open-about") openSheet(sheetForAbout());
+    else if (act === "open-about") openSheet(sheetForAbout("about"));
     else if (act === "open-skills") openSheet(sheetForAllSkills());
     else if (act === "open-contact") openSheet(sheetForContact());
     else if (act === "open-flagship") {
       const flag = projects.find((p) => p.name === "monsoon-to-plate") || projects[0];
-      if (flag) openSheet(sheetForProject(flag), flag.name);
+      if (flag) openProjectSheet(flag);
     }
   });
 
-  // Modal close handlers
   el("sheetClose").addEventListener("click", closeSheet);
   scrim.addEventListener("click", closeSheet);
   window.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && openItem) closeSheet();
   });
 
-  // Deep link support: e.g. #monsoon-to-plate flies straight into the 3D world & opens panel
   function openFromHash(instant = false) {
     const wanted = decodeURIComponent(location.hash.slice(1));
     if (!wanted) return;
@@ -572,12 +612,9 @@ async function main() {
     if (proj) {
       el("loader").classList.add("gone");
       document.body.classList.add("entered");
-      if (proj.name === "monsoon-to-plate") {
-        world.goToZone("flagship", instant);
-      } else {
-        world.goToProject(proj.name, instant);
-      }
-      openSheet(sheetForProject(proj), proj.name);
+      if (proj.name === "monsoon-to-plate") world.goToZone("flagship", instant);
+      else world.goToProject(proj.name, instant);
+      openProjectSheet(proj);
     }
   }
   openFromHash(true);
