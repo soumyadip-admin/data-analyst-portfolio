@@ -904,3 +904,15 @@ body.entered .zone-card.dimmed:hover {
     padding: 20px;
   }
 }
+
+/* The escape hatch in the hero. Default link blue is almost invisible on this
+   backdrop, and the whole point of the link is that someone who does not want
+   a 3D world can find the plain one immediately. */
+.loader-bio a {
+  color: #ffd79a;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 600;
+}
+.loader-bio a:hover { color: #fff; }
+.loader-bio a:focus-visible { outline: 2px solid #ffd79a; outline-offset: 3px; border-radius: 3px; }

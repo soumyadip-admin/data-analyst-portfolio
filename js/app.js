@@ -490,7 +490,7 @@ async function main() {
     zoneCard.innerHTML = `
       <div class="zc-head">
         <p class="zc-step">${escapeHtml(info.step)}</p>
-        <button type="button" class="zc-min" data-action="toggle-card" aria-label="Toggle story card">${cardCollapsed ? "Expand" : "Hide"}</button>
+        <button type="button" class="zc-min" data-action="toggle-card" aria-label="${cardCollapsed ? "Expand" : "Hide"} story card">${cardCollapsed ? "Expand" : "Hide"}</button>
       </div>
       <div class="zc-body" ${cardCollapsed ? "hidden" : ""}>
         <h2 class="zc-title">${escapeHtml(info.title)}</h2>
