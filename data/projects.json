@@ -1,8 +1,22 @@
 {
   "user": "soumyadip-admin",
-  "generated": "2026-11-27",
+  "generated": "2026-11-28",
   "count": 10,
   "projects": [
+    {
+      "name": "mandi-lens",
+      "title": "Mandi Lens",
+      "blurb": "Clean front-end for India's open mandi price data",
+      "language": "Python",
+      "topics": [],
+      "repo": "https://github.com/soumyadip-admin/mandi-lens",
+      "live": null,
+      "stars": 0,
+      "created": "2026-11-23",
+      "updated": "2026-11-28",
+      "featured": false,
+      "image": null
+    },
     {
       "name": "monsoon-to-plate",
       "title": "Monsoon To Plate",
@@ -28,20 +42,6 @@
       "updated": "2026-11-27",
       "featured": false,
       "image": "https://raw.githubusercontent.com/soumyadip-admin/monsoon-to-plate/main/docs/screenshot.jpg"
-    },
-    {
-      "name": "mandi-lens",
-      "title": "Mandi Lens",
-      "blurb": "Clean front-end for India's open mandi price data",
-      "language": "Python",
-      "topics": [],
-      "repo": "https://github.com/soumyadip-admin/mandi-lens",
-      "live": null,
-      "stars": 0,
-      "created": "2026-11-23",
-      "updated": "2026-11-27",
-      "featured": false,
-      "image": null
     },
     {
       "name": "sam-career-studio",
