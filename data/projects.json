@@ -1,22 +1,8 @@
 {
   "user": "soumyadip-admin",
-  "generated": "2026-12-05",
+  "generated": "2026-12-06",
   "count": 11,
   "projects": [
-    {
-      "name": "india-data-hiring-pulse",
-      "title": "India Data Hiring Pulse",
-      "blurb": "A transparent, daily-updated snapshot of public data and analytics job postings in India—tracking skills, role trends, and source health across selected employer career boards.",
-      "language": "Python",
-      "topics": [],
-      "repo": "https://github.com/soumyadip-admin/india-data-hiring-pulse",
-      "live": null,
-      "stars": 0,
-      "created": "2026-12-05",
-      "updated": "2026-12-05",
-      "featured": false,
-      "image": null
-    },
     {
       "name": "mandi-lens",
       "title": "Mandi Lens",
@@ -27,6 +13,20 @@
       "live": null,
       "stars": 0,
       "created": "2026-11-23",
+      "updated": "2026-12-06",
+      "featured": false,
+      "image": null
+    },
+    {
+      "name": "india-data-hiring-pulse",
+      "title": "India Data Hiring Pulse",
+      "blurb": "A transparent, daily-updated snapshot of public data and analytics job postings in India—tracking skills, role trends, and source health across selected employer career boards.",
+      "language": "Python",
+      "topics": [],
+      "repo": "https://github.com/soumyadip-admin/india-data-hiring-pulse",
+      "live": null,
+      "stars": 0,
+      "created": "2026-12-05",
       "updated": "2026-12-05",
       "featured": false,
       "image": null
