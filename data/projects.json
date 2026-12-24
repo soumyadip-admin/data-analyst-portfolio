@@ -1,22 +1,8 @@
 {
   "user": "soumyadip-admin",
-  "generated": "2026-12-23",
+  "generated": "2026-12-24",
   "count": 11,
   "projects": [
-    {
-      "name": "sam-career-studio",
-      "title": "Sam Career Studio",
-      "blurb": "A responsive, source-aware career command center for Soumyadip Sarkar (Sam). It combines public job discovery, a six-stage application CRM, an evidence-first resume studio, 16 portfolio blueprints, skills tracking and interview practice.",
-      "language": "Python",
-      "topics": [],
-      "repo": "https://github.com/soumyadip-admin/sam-career-studio",
-      "live": null,
-      "stars": 0,
-      "created": "2026-11-19",
-      "updated": "2026-12-22",
-      "featured": false,
-      "image": null
-    },
     {
       "name": "india-data-hiring-pulse",
       "title": "India Data Hiring Pulse",
@@ -27,6 +13,20 @@
       "live": null,
       "stars": 0,
       "created": "2026-12-05",
+      "updated": "2026-12-23",
+      "featured": false,
+      "image": null
+    },
+    {
+      "name": "sam-career-studio",
+      "title": "Sam Career Studio",
+      "blurb": "A responsive, source-aware career command center for Soumyadip Sarkar (Sam). It combines public job discovery, a six-stage application CRM, an evidence-first resume studio, 16 portfolio blueprints, skills tracking and interview practice.",
+      "language": "Python",
+      "topics": [],
+      "repo": "https://github.com/soumyadip-admin/sam-career-studio",
+      "live": null,
+      "stars": 0,
+      "created": "2026-11-19",
       "updated": "2026-12-22",
       "featured": false,
       "image": null
