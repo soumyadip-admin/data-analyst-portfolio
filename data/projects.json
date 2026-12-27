@@ -1,18 +1,18 @@
 {
   "user": "soumyadip-admin",
-  "generated": "2026-12-26",
+  "generated": "2026-12-27",
   "count": 11,
   "projects": [
     {
-      "name": "job-automation",
-      "title": "Job Automation",
-      "blurb": "Job Automation Bot",
+      "name": "india-data-hiring-pulse",
+      "title": "India Data Hiring Pulse",
+      "blurb": "A transparent, daily-updated snapshot of public data and analytics job postings in India—tracking skills, role trends, and source health across selected employer career boards.",
       "language": "Python",
       "topics": [],
-      "repo": "https://github.com/soumyadip-admin/job-automation",
+      "repo": "https://github.com/soumyadip-admin/india-data-hiring-pulse",
       "live": null,
       "stars": 0,
-      "created": "2026-01-18",
+      "created": "2026-12-05",
       "updated": "2026-12-26",
       "featured": false,
       "image": null
@@ -32,16 +32,16 @@
       "image": null
     },
     {
-      "name": "india-data-hiring-pulse",
-      "title": "India Data Hiring Pulse",
-      "blurb": "A transparent, daily-updated snapshot of public data and analytics job postings in India—tracking skills, role trends, and source health across selected employer career boards.",
+      "name": "job-automation",
+      "title": "Job Automation",
+      "blurb": "Job Automation Bot",
       "language": "Python",
       "topics": [],
-      "repo": "https://github.com/soumyadip-admin/india-data-hiring-pulse",
+      "repo": "https://github.com/soumyadip-admin/job-automation",
       "live": null,
       "stars": 0,
-      "created": "2026-12-05",
-      "updated": "2026-12-25",
+      "created": "2026-01-18",
+      "updated": "2026-12-26",
       "featured": false,
       "image": null
     },
