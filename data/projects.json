@@ -1,19 +1,19 @@
 {
   "user": "soumyadip-admin",
-  "generated": "2026-12-29",
-  "count": 11,
+  "generated": "2026-12-30",
+  "count": 12,
   "projects": [
     {
-      "name": "sam-career-studio",
-      "title": "Sam Career Studio",
-      "blurb": "A responsive, source-aware career command center for Soumyadip Sarkar (Sam). It combines public job discovery, a six-stage application CRM, an evidence-first resume studio, 16 portfolio blueprints, skills tracking and interview practice.",
+      "name": "paysim-fraud-dashboard",
+      "title": "Paysim Fraud Dashboard",
+      "blurb": "PaySim fraud risk analysis: Python cleaning of 6.36M transactions, Google Sheets dashboard, Power BI build guide",
       "language": "Python",
       "topics": [],
-      "repo": "https://github.com/soumyadip-admin/sam-career-studio",
+      "repo": "https://github.com/soumyadip-admin/paysim-fraud-dashboard",
       "live": null,
       "stars": 0,
-      "created": "2026-11-19",
-      "updated": "2026-12-28",
+      "created": "2026-12-30",
+      "updated": "2026-12-30",
       "featured": false,
       "image": null
     },
@@ -27,6 +27,20 @@
       "live": null,
       "stars": 0,
       "created": "2026-12-05",
+      "updated": "2026-12-29",
+      "featured": false,
+      "image": null
+    },
+    {
+      "name": "sam-career-studio",
+      "title": "Sam Career Studio",
+      "blurb": "A responsive, source-aware career command center for Soumyadip Sarkar (Sam). It combines public job discovery, a six-stage application CRM, an evidence-first resume studio, 16 portfolio blueprints, skills tracking and interview practice.",
+      "language": "Python",
+      "topics": [],
+      "repo": "https://github.com/soumyadip-admin/sam-career-studio",
+      "live": null,
+      "stars": 0,
+      "created": "2026-11-19",
       "updated": "2026-12-28",
       "featured": false,
       "image": null
