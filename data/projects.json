@@ -1,22 +1,8 @@
 {
   "user": "soumyadip-admin",
-  "generated": "2027-01-01",
+  "generated": "2027-01-02",
   "count": 13,
   "projects": [
-    {
-      "name": "new-project",
-      "title": "New Project",
-      "blurb": "yet to decide",
-      "language": null,
-      "topics": [],
-      "repo": "https://github.com/soumyadip-admin/new-project",
-      "live": null,
-      "stars": 0,
-      "created": "2026-12-31",
-      "updated": "2026-12-31",
-      "featured": false,
-      "image": null
-    },
     {
       "name": "india-data-hiring-pulse",
       "title": "India Data Hiring Pulse",
@@ -27,6 +13,20 @@
       "live": null,
       "stars": 0,
       "created": "2026-12-05",
+      "updated": "2027-01-01",
+      "featured": false,
+      "image": null
+    },
+    {
+      "name": "new-project",
+      "title": "New Project",
+      "blurb": "yet to decide",
+      "language": null,
+      "topics": [],
+      "repo": "https://github.com/soumyadip-admin/new-project",
+      "live": null,
+      "stars": 0,
+      "created": "2026-12-31",
       "updated": "2026-12-31",
       "featured": false,
       "image": null
